@@ -1,7 +1,7 @@
 #!/bin/bash
-#SBATCH --job-name=1119_OCRBenchv2_Qwen3VL_8B_profile
-#SBATCH --output=1119_OCRBenchv2_Qwen3VL_8B_profile.log
-#SBATCH --time=10:00:00
+#SBATCH --job-name=1120_OCRBenchv2_Qwen3VL_8B_VLVLM_profile
+#SBATCH --output=1120_OCRBenchv2_Qwen3VL_8B_VLVLM_profile.log
+#SBATCH --time=7:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --partition=nextgen
@@ -20,7 +20,7 @@ export TOKENIZERS_PARALLELISM=false
 
 cd /users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl
 
-VERSION="1119_OCRBenchv2_Qwen3VL_8B_profile"
+VERSION="1120_OCRBenchv2_Qwen3VL_8B_VLVLM_profile"
 
 # python eval_code/model_vqa_ocrbenchv2_profile.py \
 #     --model_path /fs/scratch/PAS2836/yusenpeng_checkpoint/Qwen3VL_SFT_10 \
@@ -35,7 +35,8 @@ VERSION="1119_OCRBenchv2_Qwen3VL_8B_profile"
 #     --measure-latency
 
 python eval_code/model_vqa_ocrbenchv2_profile.py \
-    --model_path Qwen/Qwen3-VL-8B-Instruct \
+    --model_path /fs/scratch/PAS2836/yusenpeng_checkpoint/Qwen3VL_SFT_8B_quick/checkpoint-10 \
+    --model_base Qwen/Qwen3-VL-8B-Instruct \
     --dataset_path lmms-lab/OCRBench-v2 \
     --dataset_split test \
     --cache_dir /fs/scratch/PAS2836/yusenpeng_dataset/LLaVA_eval/ocrbenchv2 \
@@ -43,6 +44,8 @@ python eval_code/model_vqa_ocrbenchv2_profile.py \
     --save_name ${VERSION} \
     --num_workers 1 \
     --temperature 0 \
+    --merge-strategy DRIP \
+    --compression-rate 0.25 \
     --measure-latency
 
 

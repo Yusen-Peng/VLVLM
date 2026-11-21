@@ -157,6 +157,8 @@ class CompressedQwen3VLVisionModel(Qwen3VLVisionModel):
         if merge_strategy == "CDPruner":
             print("🌊 Loading SigLIP2 text encoder for CDPruner")
             model_name = "google/siglip2-large-patch16-384"
+            # # FIXME: smoke run for 8B model just to measure the latency
+            # model_name = "google/siglip2-so400m-patch14-384"
             self.text_tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=False)
             self.text_tower = SiglipTextModel.from_pretrained(model_name)
             self.text_tower.requires_grad_(False)

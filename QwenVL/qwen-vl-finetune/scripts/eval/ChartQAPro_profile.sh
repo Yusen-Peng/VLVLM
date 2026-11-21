@@ -1,6 +1,6 @@
 #!/bin/bash
-#SBATCH --job-name=1119_ChartQAPro_Qwen3VL_8B_profile
-#SBATCH --output=1119_ChartQAPro_Qwen3VL_8B_profile.log
+#SBATCH --job-name=1120_ChartQAPro_Qwen3VL_8B_VLVLM_profile
+#SBATCH --output=1120_ChartQAPro_Qwen3VL_8B_VLVLM_profile.log
 #SBATCH --time=01:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -21,7 +21,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 cd /users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl
 
-VERSION="1119_ChartQAPro_Qwen3VL_8B_profile"
+VERSION="1120_ChartQAPro_Qwen3VL_8B_VLVLM_profile"
 QUESTION_FILE="/fs/scratch/PAS2836/yusenpeng_dataset/LLaVA_eval/chartvqapro/chartqapro_test_llava.jsonl"
 IMAGE_FOLDER="/fs/scratch/PAS2836/yusenpeng_dataset/LLaVA_eval/chartvqapro/images"
 RESULT_DIR="/fs/scratch/PAS2836/yusenpeng_dataset/LLaVA_eval/chartvqapro/results"
@@ -42,15 +42,17 @@ mkdir -p "${RESULT_DIR}"
 #   --merge-strategy none \
 #   --measure-latency
 
-ANSWERS_FILE="${RESULT_DIR}/${VERSION}_original_latency.jsonl"
+ANSWERS_FILE="${RESULT_DIR}/${VERSION}_DRIP_latency.jsonl"
 python eval_code/model_vqa_chartqapro_profile.py \
-  --model-path Qwen/Qwen3-VL-8B-Instruct \
+  --model-path /fs/scratch/PAS2836/yusenpeng_checkpoint/Qwen3VL_SFT_8B_quick/checkpoint-10 \
+  --model-base Qwen/Qwen3-VL-8B-Instruct \
   --image-folder "${IMAGE_FOLDER}" \
   --question-file "${QUESTION_FILE}" \
   --answers-file "${ANSWERS_FILE}" \
   --temperature 0 \
   --conv-mode llava_v1 \
-  --merge-strategy none \
+  --merge-strategy DRIP \
+  --compression-rate 0.25 \
   --measure-latency
 
 # ============================================================

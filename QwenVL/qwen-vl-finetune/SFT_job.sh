@@ -1,14 +1,14 @@
 #!/bin/bash
-#SBATCH --job-name=Qwen3VL_SFT_10
-#SBATCH --output=logs/Qwen3VL_SFT_10.out
+#SBATCH --job-name=Qwen3VL_SFT_8B_quick
+#SBATCH --output=logs/Qwen3VL_SFT_8B_quick.out
 #SBATCH --account=PAS2836
-#SBATCH --partition=nextgen
+#SBATCH --partition=debug-nextgen
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --gpus-per-node=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=128G
-#SBATCH --time=22:00:00
+#SBATCH --time=01:00:00
 
 module load miniconda3/24.1.2-py310
 conda deactivate
@@ -36,7 +36,9 @@ NNODES=${WORLD_SIZE:-1}
 deepspeed=./scripts/zero3.json
 
 # Model configuration
-llm=Qwen/Qwen3-VL-4B-Instruct  # Using HuggingFace model ID
+# llm=Qwen/Qwen3-VL-4B-Instruct  # Using HuggingFace model ID
+llm=Qwen/Qwen3-VL-8B-Instruct  # Using HuggingFace model ID
+
 
 # Training hyperparameters
 lr=1e-5
@@ -51,7 +53,8 @@ datasets=llava_665k%100
 
 # Output configuration
 run_name="qwen3vl"
-output_dir=/fs/scratch/PAS2836/yusenpeng_checkpoint/Qwen3VL_SFT_10
+# output_dir=/fs/scratch/PAS2836/yusenpeng_checkpoint/Qwen3VL_SFT_10
+output_dir=/fs/scratch/PAS2836/yusenpeng_checkpoint/Qwen3VL_SFT_8B_quick
 
 # Training arguments
 args="
@@ -76,7 +79,7 @@ args="
     --min_pixels 784 \
     --eval_strategy "no" \
     --save_strategy "steps" \
-    --save_steps 50 \
+    --save_steps 10 \
     --save_total_limit 8 \
     --learning_rate ${lr} \
     --weight_decay 0 \
