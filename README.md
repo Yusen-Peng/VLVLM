@@ -2,7 +2,10 @@
 
 ## News/Updates
 
-- [July 24, 2026] the paper draft is acccepted to [COLM 2026 Tokenization Workshop](https://www.aclweb.org/portal/content/tokenization-workshop-colm-2026)! I will be in-person presenting it in San Francisco 🌉!
+
+- [Nov 29th, 2026] the project website is live! Check it out: [https://yusen-peng.github.io/VLVLM-website](https://yusen-peng.github.io/VLVLM-website)
+
+- [July 24, 2026] The paper draft (Dynamic Image Tokenization for Efficient VLMs) is acccepted to [COLM 2026 Tokenization Workshop](https://www.aclweb.org/portal/content/tokenization-workshop-colm-2026)! I will be in-person presenting it in San Francisco 🌉!
 
 
 ## Environment setup

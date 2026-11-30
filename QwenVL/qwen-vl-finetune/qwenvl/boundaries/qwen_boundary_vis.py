@@ -378,13 +378,13 @@ def visualize_qwen_10_images_2x5(
 
         ax.imshow(overlay)
 
-        ax.set_title(
-            f"{title}\n"
-            f"{num_boundaries}/{total_tokens} "
-            f"({100 * num_boundaries / total_tokens:.1f}%), "
-            f"{grid_h}×{grid_w}",
-            fontsize=title_fontsize,
-        )
+        # ax.set_title(
+        #     f"{title}\n"
+        #     f"{num_boundaries}/{total_tokens} "
+        #     f"({100 * num_boundaries / total_tokens:.1f}%), "
+        #     f"{grid_h}×{grid_w}",
+        #     fontsize=title_fontsize,
+        # )
 
         ax.axis("off")
 
@@ -474,10 +474,10 @@ def visualize_qwen_soft_probs(
         #                 ),
         #             )
 
-        ax.set_title(
-            f"{title}: {grid_h}×{grid_w}",
-            fontsize=10,
-        )
+        # ax.set_title(
+        #     f"{title}: {grid_h}×{grid_w}",
+        #     fontsize=10,
+        # )
 
         ax.set_xticks([])
         ax.set_yticks([])
@@ -495,8 +495,8 @@ def visualize_qwen_soft_probs(
 
 
 def main():
-    # image_dir = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/image_examples"
-    image_dir = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/docvqa_examples"
+    image_dir = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/image_examples"
+    # image_dir = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/docvqa_examples"
 
 
     # DRIP_WEIGHT_PATH = "/fs/scratch/PAS2836/yusenpeng_checkpoint/LLaVA_7B_SigLIP_HF_v2_DRIP_4x_temp001_new_downsample_train_full/drip.bin" 
@@ -506,8 +506,8 @@ def main():
     TEMPERATURE = 0.01
     MLP_RATIO = 4.0
     # save_path = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/Qwen3VL_results/Qwen3VL_DRIP_4x_pretrained_on_SigLIP2_mean.png"
-    # save_path = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/Qwen3VL_results/Qwen3VL_SFT_DRIP_4x_NEW_PIPELINE_transfer.png"
-    save_path = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/Qwen3VL_results/Qwen3VL_SFT_DRIP_4x_NEW_PIPELINE_transfer_DOCVQA.png"
+    save_path = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/Qwen3VL_results/Qwen3VL_SFT_DRIP_4x_NEW_PIPELINE_transfer.pdf"
+    # save_path = "/users/PAS2912/yusenpeng/DRIP/QwenVL/qwen-vl-finetune/qwenvl/boundaries/Qwen3VL_results/Qwen3VL_SFT_DRIP_4x_NEW_PIPELINE_transfer_DOCVQA.png"
 
 
 
