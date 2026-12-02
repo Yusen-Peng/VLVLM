@@ -36,14 +36,14 @@ def visualize_single_image(
 
     img_tensor = load_img_with_processor(image_path, model.image_processor)
     if drip:
-        overlay_pil, _, soft_mask, num_boundary_patches = overlay_llava_drip_boundaries(
+        overlay_pil, hard_mask, soft_mask, num_boundary_patches = overlay_llava_drip_boundaries(
             model,
             img_tensor,
             alpha=alpha,
             verbose=verbose,
         )
     else:
-        overlay_pil, _, soft_mask, num_boundary_patches = overlay_llava_fixed_boundaries(
+        overlay_pil, hard_mask, soft_mask, num_boundary_patches = overlay_llava_fixed_boundaries(
             model,
             img_tensor,
             alpha=alpha,
@@ -64,6 +64,157 @@ def visualize_single_image(
     plt.close(fig)
     if verbose:
         print(f"Saved visualization to {save_path}")
+
+    segment_lengths = get_segment_lengths(hard_mask)
+    assert len(segment_lengths) == int(num_boundary_patches), (
+        f"Expected {num_boundary_patches} segments, "
+        f"but obtained {len(segment_lengths)}"
+    )
+    return segment_lengths
+
+
+
+
+def get_segment_lengths(hard_mask):
+    """
+    Compute the number of original patches represented
+    by each compressed visual token.
+
+    Each boundary marks the END of a segment.
+    """
+    if torch.is_tensor(hard_mask):
+        hard_mask = hard_mask.detach().cpu().numpy()
+
+    hard_mask = np.asarray(hard_mask).reshape(-1)
+
+    # Locate segment endpoints
+    boundary_indices = np.flatnonzero(hard_mask == 1)
+
+    # Include the first segment by prepending -1
+    segment_lengths = np.diff(
+        np.concatenate(([-1], boundary_indices))
+    )
+
+    return segment_lengths
+
+
+def plot_variable_lengths(
+    drip_lengths,
+    fixed_lengths,
+    save_path,
+    figsize=(4.5, 2.5),
+    dpi=300,
+):
+    """
+    Compare visual token length distributions between
+    fixed pooling and DRIP/VLVLM.
+    """
+
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans",
+        "font.size": 11,
+        "axes.labelsize": 12,
+        "axes.linewidth": 0.8,
+        "xtick.labelsize": 10,
+        "ytick.labelsize": 10,
+        "legend.fontsize": 10,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+    })
+
+    fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+
+    drip_lengths = np.asarray(drip_lengths)
+    fixed_lengths = np.asarray(fixed_lengths)
+
+    max_length = int(max(
+        drip_lengths.max(),
+        fixed_lengths.max()
+    ))
+
+    bins = np.arange(0.5, max_length + 1.5, 1)
+
+    # Fixed pooling distribution
+    ax.hist(
+        fixed_lengths,
+        bins=bins,
+        color="#B22222",
+        alpha=0.35,
+        edgecolor="#B22222",
+        linewidth=1.5,
+        linestyle="--",
+        label="Fixed pooling",
+        zorder=2,
+    )
+
+    # VLVLM distribution
+    ax.hist(
+        drip_lengths,
+        bins=bins,
+        color="#4A7C35",
+        alpha=0.85,
+        edgecolor="white",
+        linewidth=0.5,
+        label="VLVLM (ours)",
+        zorder=3,
+    )
+
+    ax.set_xlabel("Visual token length (# patches)")
+    ax.set_ylabel("Frequency")
+
+    # Integer-valued x-axis
+    tick_step = max(1, int(np.ceil(max_length / 8)))
+    ax.set_xticks(
+        np.arange(1, max_length + 1, tick_step)
+    )
+    ax.set_xlim(0.5, max_length + 0.5)
+
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    ax.grid(
+        axis="y",
+        linestyle="--",
+        alpha=0.2,
+        zorder=0,
+    )
+
+    ax.legend(
+        frameon=False,
+        loc="upper right",
+    )
+
+    plt.tight_layout()
+
+    fig.savefig(
+        save_path,
+        dpi=dpi,
+        bbox_inches="tight",
+        transparent=True,
+    )
+
+    # Also save vector graphics for the paper
+    fig.savefig(
+        os.path.splitext(save_path)[0] + ".pdf",
+        bbox_inches="tight",
+        transparent=True,
+    )
+
+    plt.close(fig)
+
+    for name, lengths in [
+        ("Fixed pooling", fixed_lengths),
+        ("VLVLM", drip_lengths),
+    ]:
+        print(f"\n{name}:")
+        print(f"  Number of tokens: {len(lengths)}")
+        print(f"  Patches covered:  {lengths.sum()}")
+        print(f"  Mean length:      {lengths.mean():.2f}")
+        print(f"  Std length:       {lengths.std():.2f}")
+        print(f"  Min length:       {lengths.min()}")
+        print(f"  Max length:       {lengths.max()}")
+
+    print(f"\nSaved distribution to {save_path}")
 
 
 
@@ -125,9 +276,9 @@ if __name__ == "__main__":
     
     
     # DRIP_WEIGHT_PATH = "/fs/scratch/PAS2836/yusenpeng_checkpoint/LLaVA_7B_DRIP_4x_pretrain_NEW_DOWN_temp001_train_full/drip.bin"
-    DRIP_WEIGHT_PATH = "/fs/scratch/PAS2836/yusenpeng_checkpoint/LLaVA_7B_DRIP_8x_pretrain_NEW_DOWN_temp10_train_full/drip.bin"
-    # DRIP_WEIGHT_PATH = "/fs/scratch/PAS2836/yusenpeng_checkpoint/LLaVA_7B_DRIP_10x_pretrain_NEW_DOWN_temp10_train_full/drip.bin"
-    COMPRESSION_RATE = 0.125
+    # DRIP_WEIGHT_PATH = "/fs/scratch/PAS2836/yusenpeng_checkpoint/LLaVA_7B_DRIP_8x_pretrain_NEW_DOWN_temp10_train_full/drip.bin"
+    DRIP_WEIGHT_PATH = "/fs/scratch/PAS2836/yusenpeng_checkpoint/LLaVA_7B_DRIP_10x_pretrain_NEW_DOWN_temp10_train_full/drip.bin"
+    COMPRESSION_RATE = 0.1
 
 
 
@@ -161,10 +312,24 @@ if __name__ == "__main__":
     
     image_path = f"/users/PAS2912/yusenpeng/DRIP/src/example_analysis/TextVQA_results/failure_case/{IMAGE_ID}.jpg"
 
+    image_path = "/users/PAS2912/yusenpeng/DRIP/src/example_analysis/TextVQA_results/original_images/082f5ae635a90152.jpg"
+
     save_path = f"/users/PAS2912/yusenpeng/DRIP/src/example_analysis/TextVQA_results/boundary_maps/{IMAGE_ID}_DRIP_overlay.png"
-    visualize_single_image(model, drip=True, image_path=image_path, save_path=save_path, alpha=0.4, verbose=True)
+    drip_lengths = visualize_single_image(model, drip=True, image_path=image_path, save_path=save_path, alpha=0.4, verbose=True)
     save_path = f"/users/PAS2912/yusenpeng/DRIP/src/example_analysis/TextVQA_results/boundary_maps/{IMAGE_ID}_FIXED_overlay.png"
-    visualize_single_image(model, drip=False, image_path=image_path, save_path=save_path, alpha=0.4, verbose=True)
+    fixed_lengths = visualize_single_image(model, drip=False, image_path=image_path, save_path=save_path, alpha=0.4, verbose=True)
+
+    # ============================================================
+    # Variable-length distribution
+    # ============================================================
+
+    plot_variable_lengths(
+        drip_lengths=drip_lengths,
+        fixed_lengths=fixed_lengths,
+        save_path=f"/users/PAS2912/yusenpeng/DRIP/src/example_analysis/TextVQA_results/boundary_maps/{IMAGE_ID}_length_distribution.png",
+        figsize=(4.5, 2.5),
+        dpi=600,
+    )
 
 
     ################ Teaser Image generation ################
